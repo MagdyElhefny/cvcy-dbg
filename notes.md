@@ -105,3 +105,24 @@
 - For Step 4: drop cow_115 (it is vendor-trained cow_068), merge cow_081 + cow_136.
 
 
+## Step 4: farm evaluation on 42 unseen animals (1210 passages, register from 5 earliest images)
+- Rank-1 on new cows (all 42 registered, no threshold): 96.96% [94.65, 98.80]
+  vs vendor 99.7% on cows it trained on -> about 10x more errors on new cows.
+- At the vendor threshold 0.28 the gate almost never says "unknown" (0.2-0.4%):
+  herd 10: correct 98.8%, wrong cow 0.9% [0.3, 1.5], unregistered accepted 45.7%
+  herd 20: correct 98.3%, wrong cow 1.5% [0.5, 2.7], unregistered accepted 70.8%
+  herd 30: correct 97.6%, wrong cow 2.3% [0.8, 4.2], unregistered accepted 83.3%
+- Both errors grow with the herd. Formula range (it brackets the measured values
+  at 10/20/30): herd 500 at 0.28 -> wrong cow 2.9-20.7%, unregistered accepted 89-100%.
+- Leaning: C11 supported (5 images, no retraining, 97% rank-1 on new cows);
+  C13 contradicted for the farm (unregistered animals accepted 46-83%, not < 2%);
+  C15 not achievable at 0.28 according to the formula; 500 cannot be measured (42 animals).
+
+
+  - Single image per passage (--set evaluation.passage=image, outputs/try_single_image):
+  rank-1 on new cows 95.45% [92.46, 98.07]; at 0.28, herd 30: wrong cow 3.6% [1.3, 6.0],
+  unregistered accepted 81.5%. Averaging a video's images lowers errors (2.3% vs 3.6%).
+- Leaning: C01 supported in principle (a single top-down image identifies most new cows)
+  but at ~95%, not the 99.7% the report implies.
+
+  

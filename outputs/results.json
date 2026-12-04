@@ -91,16 +91,223 @@
     "own_animal_cosine_median": 0.9226386317850219
   },
   "evaluate": {
-    "n_animals_usable": 44,
-    "n_animals_excluded": 101,
-    "animals_per_fold": {
-      "0": 9,
-      "1": 9,
-      "2": 9,
-      "3": 9,
-      "4": 8
+    "pool": {
+      "animals": 42,
+      "images": 2319,
+      "passages": 1210,
+      "query_passages_when_registered": 1086,
+      "animals_without_queries": 0,
+      "excluded_ids": 102,
+      "merged": {
+        "cow_136": "cow_081"
+      },
+      "passage": "video",
+      "enroll_images": 5
     },
-    "status": "folds only; farm metrics not implemented yet"
+    "closed_set_rank1_new_cows": {
+      "rank1": 0.9696132596685083,
+      "lo": 0.9465268452539725,
+      "hi": 0.9880387205387205,
+      "queries": 1086,
+      "animals": 42,
+      "registered": 42
+    },
+    "at_vendor_threshold": {
+      "10": {
+        "correct": 0.9875557642639117,
+        "correct_lo": 0.9792046269440237,
+        "correct_hi": 0.9948673649565408,
+        "wrong_cow": 0.008922282225874618,
+        "wrong_cow_lo": 0.003476958138803631,
+        "wrong_cow_hi": 0.015249772278696876,
+        "unknown": 0.0035219535102137094,
+        "unknown_lo": 0.0008444681364331055,
+        "unknown_hi": 0.006926159044253691,
+        "unregistered_accepted": 0.45727872041500056,
+        "unregistered_accepted_lo": 0.3925265588796589,
+        "unregistered_accepted_hi": 0.5173044559484712,
+        "wrong_log_share": 0.031340104135330914,
+        "wrong_log_share_lo": 0.025094035213510273,
+        "wrong_log_share_hi": 0.038992614353877554
+      },
+      "20": {
+        "correct": 0.9825911245822647,
+        "correct_lo": 0.9698349409656439,
+        "correct_hi": 0.993314300164529,
+        "wrong_cow": 0.014960752312116266,
+        "wrong_cow_lo": 0.005034506254328601,
+        "wrong_cow_hi": 0.0272006447048505,
+        "unknown": 0.0024481231056190152,
+        "unknown_lo": 0.0005876499246967491,
+        "unknown_hi": 0.005163336946994528,
+        "unregistered_accepted": 0.70832547910776,
+        "unregistered_accepted_lo": 0.6303126087800436,
+        "unregistered_accepted_hi": 0.7834347116430037,
+        "wrong_log_share": 0.04962898865189845,
+        "wrong_log_share_lo": 0.03889040325669352,
+        "wrong_log_share_hi": 0.06270910309318661
+      },
+      "30": {
+        "correct": 0.9755022550225503,
+        "correct_lo": 0.9564353420545316,
+        "correct_hi": 0.9910944280625015,
+        "wrong_cow": 0.022960229602296024,
+        "wrong_cow_lo": 0.007522631194882035,
+        "wrong_cow_hi": 0.041526458191711774,
+        "unknown": 0.001537515375153696,
+        "unknown_lo": 9.98721637276202e-05,
+        "unknown_hi": 0.0035609838022742086,
+        "unregistered_accepted": 0.8325417766051011,
+        "unregistered_accepted_lo": 0.7429770983177345,
+        "unregistered_accepted_hi": 0.905897016874428,
+        "wrong_log_share": 0.06343930695243628,
+        "wrong_log_share_lo": 0.047613662977090826,
+        "wrong_log_share_hi": 0.08188700195856997
+      }
+    },
+    "at_vendor_threshold_extrapolated": {
+      "10": {
+        "pooled": {
+          "correct": 0.9830840525023795,
+          "wrong_cow": 0.01438940006723807,
+          "unknown": 0.0025265474303824177,
+          "unregistered_accepted": 0.48663021139043466,
+          "wrong_log_share": 0.0380014406333979
+        },
+        "per_passage": {
+          "correct": 0.988984971062708,
+          "wrong_cow": 0.007567806418643167,
+          "unknown": 0.003447222518648837,
+          "unregistered_accepted": 0.4398404180079196,
+          "wrong_log_share": 0.02918143699810699
+        }
+      },
+      "20": {
+        "pooled": {
+          "correct": 0.971180469271498,
+          "wrong_cow": 0.0275224776082588,
+          "unknown": 0.001297053120243162,
+          "unregistered_accepted": 0.7364514601429938,
+          "wrong_log_share": 0.06296892673499555
+        },
+        "per_passage": {
+          "correct": 0.9839763184746222,
+          "wrong_cow": 0.013377489048429931,
+          "unknown": 0.0026461924769478774,
+          "unregistered_accepted": 0.6318383373855143,
+          "wrong_log_share": 0.04430053146528415
+        }
+      },
+      "30": {
+        "pooled": {
+          "correct": 0.9607305327263653,
+          "wrong_cow": 0.03860359938747613,
+          "unknown": 0.0006658678861585429,
+          "unregistered_accepted": 0.8647021418052254,
+          "wrong_log_share": 0.0799085265083636
+        },
+        "per_passage": {
+          "correct": 0.9804049997411679,
+          "wrong_cow": 0.017456668894681084,
+          "unknown": 0.0021383313641510117,
+          "unregistered_accepted": 0.7281507841521357,
+          "wrong_log_share": 0.05299137465755382
+        }
+      },
+      "50": {
+        "pooled": {
+          "correct": 0.9430222662780959,
+          "wrong_cow": 0.05680224521277075,
+          "unknown": 0.00017548850913332026,
+          "unregistered_accepted": 0.9643424470269832,
+          "wrong_log_share": 0.10217925530348138
+        },
+        "per_passage": {
+          "correct": 0.9758624002767645,
+          "wrong_cow": 0.022565928488051206,
+          "unknown": 0.001571671235184275,
+          "unregistered_accepted": 0.8144592447221999,
+          "wrong_log_share": 0.062160594299758634
+        }
+      },
+      "100": {
+        "pooled": {
+          "correct": 0.9099781585857893,
+          "wrong_cow": 0.0900155839233986,
+          "unknown": 6.25749081205329e-06,
+          "unregistered_accepted": 0.9987285389159861,
+          "wrong_log_share": 0.13545123167302797
+        },
+        "per_passage": {
+          "correct": 0.9713301379523845,
+          "wrong_cow": 0.027582252533206852,
+          "unknown": 0.0010876095144086058,
+          "unregistered_accepted": 0.8724213923590798,
+          "wrong_log_share": 0.0698242095245005
+        }
+      },
+      "200": {
+        "pooled": {
+          "correct": 0.8661412553255652,
+          "wrong_cow": 0.1338587367182765,
+          "unknown": 7.956158315503004e-09,
+          "unregistered_accepted": 0.9999983833867079,
+          "wrong_log_share": 0.1771657190516981
+        },
+        "per_passage": {
+          "correct": 0.9697555397866617,
+          "wrong_cow": 0.029310080367528673,
+          "unknown": 0.0009343798458095916,
+          "unregistered_accepted": 0.888161739713485,
+          "wrong_log_share": 0.0722526633348265
+        }
+      },
+      "500": {
+        "pooled": {
+          "correct": 0.7927124082335537,
+          "wrong_cow": 0.20728759176644626,
+          "unknown": 2.7755575615628914e-17,
+          "unregistered_accepted": 0.9999999999999998,
+          "wrong_log_share": 0.24692321217812394
+        },
+        "per_passage": {
+          "correct": 0.9696133458037827,
+          "wrong_cow": 0.029465835679776176,
+          "unknown": 0.0009208185164411575,
+          "unregistered_accepted": 0.8895019540981485,
+          "wrong_log_share": 0.0724676416006948
+        }
+      }
+    },
+    "formula_check": [
+      {
+        "herd_size": 10,
+        "wrong_cow_measured": 0.008922282225874618,
+        "unregistered_accepted_measured": 0.45727872041500056,
+        "wrong_cow_pooled": 0.01438940006723807,
+        "unregistered_accepted_pooled": 0.48663021139043466,
+        "wrong_cow_per_passage": 0.007567806418643167,
+        "unregistered_accepted_per_passage": 0.4398404180079196
+      },
+      {
+        "herd_size": 20,
+        "wrong_cow_measured": 0.014960752312116266,
+        "unregistered_accepted_measured": 0.70832547910776,
+        "wrong_cow_pooled": 0.0275224776082588,
+        "unregistered_accepted_pooled": 0.7364514601429938,
+        "wrong_cow_per_passage": 0.013377489048429931,
+        "unregistered_accepted_per_passage": 0.6318383373855143
+      },
+      {
+        "herd_size": 30,
+        "wrong_cow_measured": 0.022960229602296024,
+        "unregistered_accepted_measured": 0.8325417766051011,
+        "wrong_cow_pooled": 0.03860359938747613,
+        "unregistered_accepted_pooled": 0.8647021418052254,
+        "wrong_cow_per_passage": 0.017456668894681084,
+        "unregistered_accepted_per_passage": 0.7281507841521357
+      }
+    ]
   },
   "operating_point": {
     "threshold": null,

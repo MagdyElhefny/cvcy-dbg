@@ -43,20 +43,25 @@ inspect:                     # Step 3: data and label problems
   min_images_per_animal: 10
   min_image_side: 64         # pixels
 
-evaluation:
-  n_folds: 5                 # animal-level folds: an animal is never in two folds
+evaluation:                  # Step 4: what the farm will experience, on animals the model never saw
   exclude_animals_file: kit/vendor/train_animals.txt   # 94 train animals + 7 extra: never evaluate on these
-  enroll_images: 5           # photos used to register each cow
-  enroll_from: earliest      # register from the earliest videos, test on later ones
-  herd_sizes: [10, 20, 30]   # PLACEHOLDER: only 44 unseen animals, and some must stay unregistered
+  exclude_animals: [cow_115]           # Step 3: same cow as the vendor-trained cow_068
+  merge_animals: {cow_136: cow_081}    # Step 3: one cow re-registered under a new id
+  passage: video             # one gate passage = one cow's images in one video, averaged ("image" = each image alone)
+  enroll_images: 5           # earliest images used to register a cow; their videos are never used as queries
+  herd_sizes: [10, 20, 30]   # registered herd sizes to simulate; all other animals act as unregistered visitors
   unknown_visit_rate: 0.05   # PLACEHOLDER: share of gate passages made by unregistered animals
-  n_repeats: 20              # random herds drawn per herd size
-  bootstrap: 1000            # bootstrap resamples (over animals, not images) for intervals
+  n_repeats: 50              # random herds drawn per herd size
+  bootstrap: 1000            # bootstrap resamples over animals (not images) for intervals
   ci_level: 0.95
+  extrapolate_sizes: [50, 100, 200, 500]   # beyond the data: formula from measured impostor scores
+  threshold_grid:
+    start: 0.0
+    stop: 1.0
+    step: 0.005
 
-operating_point:
-  # Rule for choosing the threshold: keep both error rates under these limits,
-  # then log as many passages automatically as possible.
+operating_point:             # Step 5: rule for choosing the threshold
+  # Keep both error rates under these limits, then log as many passages automatically as possible.
   max_wrong_cow_rate: 0.01          # PLACEHOLDER: registered cow logged as a different cow
   max_unknown_accepted_rate: 0.05   # PLACEHOLDER: unregistered animal logged as some cow
   threshold_grid:
