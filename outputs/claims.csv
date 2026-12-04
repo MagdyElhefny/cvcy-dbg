@@ -1,16 +1,16 @@
 claim,verdict,evidence
-"C01 Recognises individual Holstein-Friesian cows from a single top-down image, without tags or collars",not checked yet,PLAN: Overall verdict from the farm evaluation on animals the model never trained on (evaluate stage)
-C02 Rank-1 identification accuracy on the held-out test set is 99.7%,not checked yet,PLAN: Re-run the vendor's evaluation from embeddings/; check how gallery and queries were built (query removed from gallery? frames of the same video on both sides?)
-C03 Verification equal error rate is 0.2%,not checked yet,"PLAN: Recompute; check which pairs were scored (self-pairs, same-video pairs)"
-C04 Model is a ResNet-50 embedding network trained with an ArcFace loss,not checked yet,PLAN: Read the vendor's training code and the layers in model.pt
-"C05 Trained on 3,061 images of 94 cows",not checked yet,PLAN: Count images and animals in the vendor's training split (data-preparation code)
-C06 Each image is mapped to a 256-dimensional embedding,not checked yet,PLAN: Embedding shape (checks stage) and vendor/embed.py
-"C07 Embeddings are L2-normalised, so similarity is cosine similarity",not checked yet,PLAN: Embedding norms (checks stage) and the similarity function in the vendor's evaluation code
-C08 Data split so that test animals are never seen during training,not checked yet,PLAN: Compare animal ids in the vendor's training and test splits
-C09 The reported figures reflect performance on new cows,not checked yet,PLAN: Follows from C08 and from how the test gallery was built
-C10 Test set has 657 images of 94 animals,not checked yet,PLAN: Count from the vendor's split and evaluation output
-C11 New animals can be registered from a few images without retraining,not checked yet,PLAN: Register unseen animals from k images and measure identification (evaluate stage)
-C12 Recommended threshold 0.28 is the equal-error-rate point,not checked yet,PLAN: Recompute the EER threshold; check which data it was chosen on
-"C13 At the 0.28 threshold, false matches stay below 2%",not checked yet,"PLAN: Measure false matches at 0.28 per comparison and per gate passage, on unseen animals"
-"C14 Robust to lighting changes, including outdoor pasture conditions",not checked yet,PLAN: Check whether the data contains any outdoor or varied-lighting images
-C15 Supports herds of up to 500 cows,not checked yet,PLAN: Herd-size curve from the evaluate stage; check how far the available animals allow us to go
+"C01 Recognises individual Holstein-Friesian cows from a single top-down image, without tags or collars",pending (Step 4),Overall verdict from the farm evaluation on the 44 animals the model never trained on.
+C02 Rank-1 identification accuracy on the held-out test set is 99.7%,supported,"Recomputed with the vendor's method: 655/657 = 0.9970. But the gallery is all 3061 train images of the same animals (evaluate.py L23); 485/657 queries have frames of their own video in the gallery. Without them: 655/657 = 0.9970. Measures known cows, not new ones (see C08)."
+C03 Verification equal error rate is 0.2%,supported,Recomputed with the vendor's method: EER 0.0017 over all 2533 genuine + 212963 impostor pairs of test images (evaluate.py L31-36). 68 genuine pairs come from the same video; without them EER = 0.0017. Known animals only.
+C04 Model is a ResNet-50 embedding network trained with an ArcFace loss,supported,"model.py L10-11 ResNet-50, L20-31 ArcFace (margin 0.5, scale 30), used in train.py L63-64. model.pt is missing from the kit, so we cannot confirm embeddings/ came from this model."
+"C05 Trained on 3,061 images of 94 cows",supported,"splits.csv train split: 3061 images, 94 animals; train.py L56 trains on it. train_animals.txt lists 101; prepare_data.py L20-21 drops 7 with < 10 images."
+C06 Each image is mapped to a 256-dimensional embedding,supported,"embeddings.npy has 256 dimensions; model.py L14 Linear(2048, 256)."
+"C07 Embeddings are L2-normalised, so similarity is cosine similarity",supported,Embedding lengths between 1.00000 and 1.00000; model.py L17 F.normalize; evaluate.py L28 compares by dot product = cosine.
+C08 Data split so that test animals are never seen during training,contradicted,"94 of 94 test animals are also in train, and 385 of 544 test videos. prepare_data.py L27-28 splits images with stratify=animal_id, which puts every animal in train, val and test."
+C09 The reported figures reflect performance on new cows,contradicted,"Follows from C08: the test animals were all seen in training, and the gallery holds their training images (evaluate.py L23)."
+C10 Test set has 657 images of 94 animals,supported,"splits.csv test split: 657 images, 94 animals."
+C11 New animals can be registered from a few images without retraining,pending (Step 4),"No retraining is needed by design (gallery lookup, evaluate.py L23-28), but the vendor never registered a new animal from a few images: its gallery is all training images of known animals."
+C12 Recommended threshold 0.28 is the equal-error-rate point,supported,"Recomputed with the vendor's method: EER point at 0.2751. It is chosen on the test pairs themselves (evaluate.py L36, L42), not on validation data, and on known animals."
+"C13 At the 0.28 threshold, false matches stay below 2%",pending (Step 4),"On the vendor's test pairs, 336 of 212963 impostor pairs (0.1578%) score >= 0.28: below 2%, but per pair of known animals. Per gate passage against a herd of new animals: Step 4."
+"C14 Robust to lighting changes, including outdoor pasture conditions",cannot be checked,"All images are indoor top-down barn footage (Cows2021); no outdoor or labelled lighting conditions. model.py L42 ColorJitter is training augmentation, not evidence."
+C15 Supports herds of up to 500 cows,pending (Step 4),"Vendor tested 94 known animals only. We have 44 unseen animals (2339 images): herd-size curve in Step 4, anything beyond that is extrapolation."

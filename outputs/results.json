@@ -28,8 +28,48 @@
     "last_capture": "2020-03-07 14:45:42"
   },
   "audit": {
-    "n_claims": 15,
-    "n_checked": 0
+    "split_table": {
+      "test": {
+        "images": 657,
+        "animals": 94,
+        "videos": 544
+      },
+      "train": {
+        "images": 3061,
+        "animals": 94,
+        "videos": 1519
+      },
+      "val": {
+        "images": 657,
+        "animals": 94,
+        "videos": 543
+      }
+    },
+    "test_animals_in_train": 94,
+    "test_videos": 544,
+    "test_videos_in_train": 385,
+    "txt_animals": 101,
+    "txt_animals_in_no_split": 7,
+    "unseen_animals": 44,
+    "unseen_images": 2339,
+    "rank1": 0.9969558599695586,
+    "rank1_correct": 655,
+    "rank1_queries": 657,
+    "queries_with_own_video_in_gallery": 485,
+    "rank1_no_same_video": 0.9969558599695586,
+    "rank1_no_same_video_correct": 655,
+    "genuine_pairs": 2533,
+    "impostor_pairs": 212963,
+    "eer": 0.0016535774257360192,
+    "eer_threshold": 0.27508088500659555,
+    "genuine_pairs_same_video": 68,
+    "eer_no_same_video": 0.0016753588761083682,
+    "eer_threshold_no_same_video": 0.27508088500659555,
+    "false_match_pairs_at_vendor_threshold": 336,
+    "false_match_rate_at_vendor_threshold": 0.0015777388560454164,
+    "embedding_dim": 256,
+    "norm_min": 0.9999998851680469,
+    "norm_max": 1.0000001080330978
   },
   "inspect_data": {
     "n_issues": 0,
