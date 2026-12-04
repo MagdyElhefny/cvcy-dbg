@@ -1,0 +1,56 @@
+# CVCY-DBG2 — every setting lives here.
+#
+# Change a setting for one run without editing this file:
+#   python run_all.py --set evaluation.enroll_images=3
+#   python run_all.py --set evaluation.herd_sizes="[10, 50, 200]"
+#
+# Values marked PLACEHOLDER are starting guesses. We decide them properly in later steps.
+
+seed: 0                      # base seed; every stage derives its own random generator from it
+
+data:
+  source: demo               # "demo" = synthetic data to test the pipeline; "kit" = the real assignment files
+  kit_dir: kit               # folder holding the kit: vendor/, data/, embeddings/
+  embeddings_path: kit/embeddings     # PLACEHOLDER: fix once we've looked at the real files (Step 1)
+  metadata_path: kit/data             # PLACEHOLDER: fix once we've looked at the real files (Step 1)
+  columns:                   # column names in the real metadata -> names used inside our code
+    image: image_id
+    animal: animal_id
+    video: video_id
+    time: timestamp
+
+vendor:                      # numbers copied from the vendor report, so the audit can compare against them
+  threshold: 0.28
+  rank1_accuracy: 0.997
+  eer: 0.002
+  false_match_limit: 0.02
+  n_train_images: 3061
+  n_animals: 94
+  n_test_images: 657
+  n_test_animals: 94
+  embedding_dim: 256
+  max_herd_size: 500
+
+evaluation:
+  n_folds: 5                 # animal-level folds: an animal is never in two folds
+  exclude_animals_file: null # PLACEHOLDER: text file of animal ids the vendor trained on (found in Step 1)
+  enroll_images: 5           # photos used to register each cow
+  enroll_from: earliest      # register from the earliest videos, test on later ones
+  herd_sizes: [10, 25, 50]   # registered herd sizes to simulate
+  unknown_visit_rate: 0.05   # PLACEHOLDER: share of gate passages made by unregistered animals
+  n_repeats: 20              # random herds drawn per herd size
+  bootstrap: 1000            # bootstrap resamples (over animals, not images) for intervals
+  ci_level: 0.95
+
+operating_point:
+  # Rule for choosing the threshold: keep both error rates under these limits,
+  # then log as many passages automatically as possible.
+  max_wrong_cow_rate: 0.01          # PLACEHOLDER: registered cow logged as a different cow
+  max_unknown_accepted_rate: 0.05   # PLACEHOLDER: unregistered animal logged as some cow
+  threshold_grid:
+    start: 0.0
+    stop: 1.0
+    step: 0.005
+
+stages: [checks, audit, inspect_data, evaluate, operating_point]
+output_dir: outputs

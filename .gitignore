@@ -1,0 +1,13 @@
+# The kit (images, model weights, embeddings) is large and not ours to commit
+kit/*
+!kit/README.md
+
+# Python and environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Scratch runs (keep the main outputs/ folder: it holds the deliverables)
+outputs/try_*/
+outputs/demo*/

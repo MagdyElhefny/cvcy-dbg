@@ -1,0 +1,16 @@
+{
+  "command": "run_all.py",
+  "time_utc": "2026-12-04T05:25:16+00:00",
+  "config_sha256": "e481b9e7545a",
+  "python": "3.14.9",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "pyyaml": "6.0.4",
+    "pillow": "13.0.0"
+  }
+}

@@ -1,0 +1,49 @@
+seed: 0
+data:
+  source: demo
+  kit_dir: kit
+  embeddings_path: kit/embeddings
+  metadata_path: kit/data
+  columns:
+    image: image_id
+    animal: animal_id
+    video: video_id
+    time: timestamp
+vendor:
+  threshold: 0.28
+  rank1_accuracy: 0.997
+  eer: 0.002
+  false_match_limit: 0.02
+  n_train_images: 3061
+  n_animals: 94
+  n_test_images: 657
+  n_test_animals: 94
+  embedding_dim: 256
+  max_herd_size: 500
+evaluation:
+  n_folds: 5
+  exclude_animals_file: null
+  enroll_images: 5
+  enroll_from: earliest
+  herd_sizes:
+  - 10
+  - 25
+  - 50
+  unknown_visit_rate: 0.05
+  n_repeats: 20
+  bootstrap: 1000
+  ci_level: 0.95
+operating_point:
+  max_wrong_cow_rate: 0.01
+  max_unknown_accepted_rate: 0.05
+  threshold_grid:
+    start: 0.0
+    stop: 1.0
+    step: 0.005
+stages:
+- checks
+- audit
+- inspect_data
+- evaluate
+- operating_point
+output_dir: outputs
