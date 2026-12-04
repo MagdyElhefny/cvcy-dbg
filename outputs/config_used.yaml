@@ -59,14 +59,17 @@ evaluation:
 operating_point:
   max_wrong_cow_rate: 0.01
   max_unknown_accepted_rate: 0.05
+  herd_size: 15
+  n_splits: 30
+  n_repeats: 20
   threshold_grid:
     start: 0.0
     stop: 1.0
     step: 0.005
 stages:
 - checks
-- audit
 - inspect_data
 - evaluate
 - operating_point
+- audit
 output_dir: outputs

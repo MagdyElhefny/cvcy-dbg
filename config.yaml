@@ -64,10 +64,13 @@ operating_point:             # Step 5: rule for choosing the threshold
   # Keep both error rates under these limits, then log as many passages automatically as possible.
   max_wrong_cow_rate: 0.01          # PLACEHOLDER: registered cow logged as a different cow
   max_unknown_accepted_rate: 0.05   # PLACEHOLDER: unregistered animal logged as some cow
+  herd_size: 15              # PLACEHOLDER: herd size the threshold is tuned for (below half the usable animals)
+  n_splits: 30               # random halves of the animals: choose on one half, measure on the other
+  n_repeats: 20              # random herds per half
   threshold_grid:
     start: 0.0
     stop: 1.0
     step: 0.005
 
-stages: [checks, audit, inspect_data, evaluate, operating_point]
+stages: [checks, inspect_data, evaluate, operating_point, audit]   # audit last: it reads the others' results
 output_dir: outputs

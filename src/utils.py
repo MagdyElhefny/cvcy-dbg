@@ -4,7 +4,7 @@ import json
 import platform
 import sys
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from importlib import metadata as importlib_metadata
 from pathlib import Path
@@ -37,6 +37,7 @@ class Context:
     cfg: dict
     kit: object
     out_dir: Path
+    results: dict = field(default_factory=dict)   # results of the stages that already ran
 
     def rng(self, stage_name):
         return stage_rng(self.cfg["seed"], stage_name)

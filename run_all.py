@@ -54,7 +54,7 @@ def main(argv=None):
     kit = load_kit(cfg, stage_rng(cfg["seed"], "data"))
     ctx = Context(cfg=cfg, kit=kit, out_dir=out_dir)
 
-    results = {}
+    results = ctx.results              # later stages (audit) can read earlier results
     for name in stages:
         start = time.time()
         print(f"[{name}]")

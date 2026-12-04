@@ -38,6 +38,7 @@ def run(ctx):
     else:
         facts = compute_facts(ctx)
         rows = verdicts(facts, ctx.cfg["vendor"])
+        rows = settle_pending(rows, ctx.results, ctx.cfg["vendor"])
     table = pd.DataFrame(
         [
             {"claim": f"{cid} {CLAIMS[cid]}", "verdict": v, "evidence": e}
@@ -304,3 +305,73 @@ def verdicts(f, vendor):
         )
     )
     return rows
+
+
+def settle_pending(rows, results, vendor):
+    """Replace the "pending (Step 4)" rows with verdicts from the evaluate and operating_point stages."""
+    ev, op = results.get("evaluate"), results.get("operating_point")
+    if not ev:
+        return rows
+    r1 = ev["closed_set_rank1_new_cows"]
+    at = {int(k): v for k, v in ev["at_vendor_threshold"].items()}
+    small, big = min(at), max(at)
+    ex = ev["at_vendor_threshold_extrapolated"]
+    far = max(int(k) for k in ex)
+    ranges = {
+        m: sorted(v[m] for v in ex[far].values())
+        for m in ["wrong_cow", "unregistered_accepted"]
+    }
+    limit, thr = vendor["false_match_limit"], vendor["threshold"]
+    rank1 = (
+        f"{r1['rank1']:.4f} [{r1['lo']:.4f}, {r1['hi']:.4f}] over {r1['queries']} passages of "
+        f"{r1['animals']} new cows (vendor's 0.997 was on cows it trained on)"
+    )
+    new = {
+        "C01": (
+            "supported",
+            f"On cows the model never trained on, registered from 5 images: rank-1 {rank1}."
+            + (
+                " Recognition works, but less accurately than the report implies."
+                if r1["rank1"] < vendor["rank1_accuracy"]
+                else ""
+            ),
+        ),
+        "C11": (
+            "supported",
+            f"New cows registered from 5 images with no retraining reach rank-1 {rank1}; "
+            f"in a herd of {small} at {thr}: {at[small]['correct']:.1%} logged correctly.",
+        ),
+        "C13": (
+            (
+                "contradicted"
+                if max(at[big]["wrong_cow"], at[small]["unregistered_accepted"]) > limit
+                else "supported"
+            ),
+            f"Per gate passage on new cows at {thr}: registered cow logged as another "
+            f"{at[small]['wrong_cow']:.1%} (herd {small}) to {at[big]['wrong_cow']:.1%} (herd {big}); "
+            f"unregistered animals accepted {at[small]['unregistered_accepted']:.1%} to "
+            f"{at[big]['unregistered_accepted']:.1%}. The vendor's figure is per pair of images of known cows (see C03).",
+        ),
+        "C15": (
+            (
+                "contradicted"
+                if ranges["wrong_cow"][0] > limit
+                or ranges["unregistered_accepted"][0] > limit
+                else "cannot be checked"
+            ),
+            f"Only {r1['animals']} new cows exist, so herds above {big} cannot be measured. Formula range "
+            f"(it brackets the measured herds {sorted(at)}): at {thr} and {far} cows, wrong cow "
+            f"{ranges['wrong_cow'][0]:.1%}-{ranges['wrong_cow'][1]:.1%}, unregistered accepted "
+            f"{ranges['unregistered_accepted'][0]:.1%}-{ranges['unregistered_accepted'][1]:.1%}.",
+        ),
+    }
+    if op and far in op["extrapolated_at_final"]:
+        b = op["extrapolated_at_final"][far]
+        new["C15"] = (
+            new["C15"][0],
+            new["C15"][1] + f" At our threshold {op['threshold']:.3f}: wrong cow "
+            f"{b['wrong_cow'][0]:.1%}-{b['wrong_cow'][1]:.1%}, unregistered accepted "
+            f"{b['unregistered_accepted'][0]:.1%}-{b['unregistered_accepted'][1]:.1%}, unknown "
+            f"{b['unknown'][0]:.1%}-{b['unknown'][1]:.1%}.",
+        )
+    return [(cid,) + new[cid] if cid in new else (cid, v, e) for cid, v, e in rows]

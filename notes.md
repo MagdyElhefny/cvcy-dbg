@@ -125,4 +125,13 @@
 - Leaning: C01 supported in principle (a single top-down image identifies most new cows)
   but at ~95%, not the 99.7% the report implies.
 
-  
+  ## Step 5: operating point (rule: wrong cow <= 1%, unregistered accepted <= 5%, then max correct)
+- Chosen on one half of the new cows, measured on the other half, 30 random splits, herd 15:
+  threshold median 0.528 [0.441, 0.635]; held-out: correct 91.7% [72.6, 96.9],
+  wrong cow 0.1% [0.0, 1.5], unknown 8.2% [2.8, 27.2], unregistered accepted 2.9% [0.0, 29.3].
+  The rule held on the held-out half in only 60% of splits: a threshold tuned on ~20 cows is unstable.
+- Final threshold 0.530 (all 42 new cows, herd 15). At 0.530: herd 10/20/30 -> wrong cow
+  0.1/0.5/0.6%, unregistered accepted 4.3/8.1/9.1%, unknown ~8.5%. The rule alone would pick
+  0.575 at herds 20-30: the threshold must rise as the herd grows.
+- Herd 500 at 0.530 (formula): wrong cow 0.9-19.9%, unregistered accepted 12.6-87.5%.
+- Claims settled: 10 supported, 4 contradicted (C08, C09, C13, C15), 1 cannot be checked (C14).
