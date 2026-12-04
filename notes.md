@@ -20,3 +20,65 @@
   train_loss falls to 0.0014 (memorising).
 - Val has the same 94 animals as train, so val_rank1 measures re-recognising
   known cows, not new ones.
+
+
+  ## vendor/config.yaml
+- seed 42; val 0.15, test 0.15; min_images 10; resnet50, 256-dim, 224 px;
+  20 epochs, ArcFace scale 30, margin 0.5. No threshold in the config.
+
+## prepare_data.py
+- L3-4 docstring promises "test animals are never seen during training".
+- L18-19 keeps the 101 animals in train_animals.txt.
+- L20-21 drops animals with < 10 images -> explains 101 -> 94. The 7 extra
+  animals (cow_006 ...) were NEVER trained on (only 37 images in total).
+- L27-28 train_test_split on IMAGES with stratify=animal_id -> every animal
+  is put in train, val AND test. No grouping by video either.
+  -> the code does the opposite of the docstring and the report (C08, C09).
+
+## model.py
+- L10-11 ResNet-50 (ImageNet weights); L14 Linear 2048->256 + BatchNorm
+  -> C04 (ResNet-50) and C06 (256-dim) SUPPORTED by code.
+- L17 F.normalize -> C07 (L2-normalised) SUPPORTED.
+- L20-31 ArcFace, margin 0.5, scale 30 -> C04 (ArcFace) SUPPORTED.
+- L42 ColorJitter is the only lighting-related element: augmentation,
+  not evidence of outdoor robustness (C14).
+
+## train.py
+- L56 trains on the train split only (3,061 images, 94 classes, L52)
+  -> C05 SUPPORTED.
+- L57-58, L87 val rank-1 = val images vs train gallery: the same 94 animals
+  -> measures known cows (explains 97% after epoch 1).
+- L92 saves the last epoch; test split never used in training (good).
+
+## embed.py
+- L19, L32-37 embeds every image in metadata.csv (6751); L41-42 saves
+  float32 embeddings + index.csv in metadata order.
+
+## evaluate.py
+- L3-5 docstring says "held-out test animals" -> false (see prepare_data).
+- L23 gallery = ALL train images (~33 per animal), not "a few images" (C11).
+- L28 nearest neighbour by dot product = cosine (embeddings unit length).
+  Closed set: every test cow is in the gallery; "unknown" is never tested.
+  385 of 544 test videos are also in train -> near-duplicate frames.
+- L31-32 EER over all pairs of test images; k=1 so no self-pairs.
+- L34 any same-animal pair counts as genuine, including frames of the same video.
+- L36, L42 the EER threshold is chosen ON THE TEST SET -> 0.2751 (0.28).
+- L45 overwrites eval_output.json when run.
+
+## Suggested verdicts so far
+- C04, C05, C06, C07, C10: SUPPORTED.
+- C08, C09: CONTRADICTED (prepare_data.py L27-28; 94/94 test animals in train).
+- C02, C03, C12: numbers reproducible (check below), but measured on seen
+  animals and same-video pairs -> decide wording after re-running.
+- C14: CANNOT BE CHECKED (indoor data only).
+- C01, C11, C13, C15: decide after the farm evaluation (Step 4).
+
+
+## model.pt
+- Not in the kit, although the brief lists it. So embed.py cannot be re-run:
+  C04/C06/C07 are supported by the code and by the embeddings' shape and norms,
+  but we cannot prove embeddings/ was produced by this model.py.
+  Does not block the audit: every number comes from embeddings/.
+
+  - Vendor evaluate.py re-run: identical to eval_output.json -> numbers reproduce from embeddings/.
+  
