@@ -1,14 +1,15 @@
 seed: 0
 data:
-  source: demo
+  source: kit
   kit_dir: kit
   embeddings_path: kit/embeddings
-  metadata_path: kit/data
+  metadata_path: kit/data/metadata.csv
   columns:
     image: image_id
     animal: animal_id
     video: video_id
-    time: timestamp
+    date: capture_date
+    time: capture_time
 vendor:
   threshold: 0.28
   rank1_accuracy: 0.997
@@ -22,13 +23,13 @@ vendor:
   max_herd_size: 500
 evaluation:
   n_folds: 5
-  exclude_animals_file: null
+  exclude_animals_file: kit/vendor/train_animals.txt
   enroll_images: 5
   enroll_from: earliest
   herd_sizes:
   - 10
-  - 25
-  - 50
+  - 20
+  - 30
   unknown_visit_rate: 0.05
   n_repeats: 20
   bootstrap: 1000

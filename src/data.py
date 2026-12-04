@@ -4,6 +4,7 @@ Inside our code the data always has the same shape, whatever the kit's files loo
   kit.meta : one row per image, columns image_id, animal_id, video_id, timestamp
   kit.emb  : array of shape (n_images, dim); row i is the embedding of kit.meta row i
 """
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -35,28 +36,49 @@ def load_kit(cfg, rng):
 
 
 def load_real_kit(cfg):
-    """Read the real metadata and embeddings.
+    """Read kit/data/metadata.csv and kit/embeddings/{embeddings.npy, index.csv}.
 
-    TODO (Step 1): written once we have seen the real file formats.
-    It must return the metadata with the column names in REQUIRED_COLUMNS
-    (rename using cfg["data"]["columns"]) and the embeddings in the SAME row order.
-    Match rows by image id, never by position, so a different file order
-    cannot silently pair an image with the wrong embedding.
+    index.csv row i names the image of embeddings.npy row i. We match images to
+    embeddings by image id, never by position, so a different file order cannot
+    silently pair an image with the wrong embedding.
     """
-    kit_dir = resolve(cfg["data"]["kit_dir"])
-    found = []
-    for sub in ["data", "embeddings", "vendor"]:
-        folder = kit_dir / sub
-        if folder.exists():
-            files = sorted(p.relative_to(kit_dir).as_posix() for p in folder.rglob("*") if p.is_file())
-            found.append(f"  {sub}/: {len(files)} files, e.g. {files[:5]}")
-        else:
-            found.append(f"  {sub}/: missing")
-    raise NotImplementedError(
-        "The loader for the real kit is not written yet (Step 1).\n"
-        f"Looked in {kit_dir}:\n" + "\n".join(found) + "\n"
-        "Run with data.source=demo until then."
+    d, cols = cfg["data"], cfg["data"]["columns"]
+
+    # Metadata: read ids as text, rename to our internal names, join date + time.
+    meta = pd.read_csv(resolve(d["metadata_path"]), dtype=str)
+    meta = meta.rename(
+        columns={
+            cols["image"]: "image_id",
+            cols["animal"]: "animal_id",
+            cols["video"]: "video_id",
+        }
     )
+    meta["timestamp"] = pd.to_datetime(
+        meta[cols["date"]] + " " + meta[cols["time"]], errors="coerce"
+    )
+
+    # Embeddings and the index saying which image each row belongs to.
+    emb_dir = resolve(d["embeddings_path"])
+    emb = np.load(emb_dir / "embeddings.npy")
+    index = pd.read_csv(emb_dir / "index.csv", dtype=str)
+    if len(index) != len(emb):
+        raise ValueError(
+            f"index.csv has {len(index)} rows but embeddings.npy has {len(emb)}"
+        )
+    if index["image_id"].duplicated().any():
+        raise ValueError("index.csv lists the same image id more than once")
+
+    # Every image in the metadata needs exactly one embedding, and vice versa.
+    in_meta, in_index = set(meta["image_id"]), set(index["image_id"])
+    if in_meta != in_index:
+        raise ValueError(
+            f"{len(in_meta - in_index)} metadata images have no embedding; "
+            f"{len(in_index - in_meta)} embeddings have no metadata"
+        )
+
+    row_of_image = pd.Series(np.arange(len(index)), index=index["image_id"])
+    emb = emb[row_of_image.loc[meta["image_id"]].to_numpy()].astype(np.float64)
+    return meta, emb
 
 
 def validate(meta, emb):

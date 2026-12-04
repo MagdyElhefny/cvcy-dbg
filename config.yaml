@@ -2,22 +2,23 @@
 #
 # Change a setting for one run without editing this file:
 #   python run_all.py --set evaluation.enroll_images=3
-#   python run_all.py --set evaluation.herd_sizes="[10, 50, 200]"
+#   python run_all.py --set evaluation.herd_sizes="[10, 20, 30]"
 #
 # Values marked PLACEHOLDER are starting guesses. We decide them properly in later steps.
 
 seed: 0                      # base seed; every stage derives its own random generator from it
 
 data:
-  source: demo               # "demo" = synthetic data to test the pipeline; "kit" = the real assignment files
+  source: kit                # "demo" = synthetic data to test the pipeline; "kit" = the real assignment files
   kit_dir: kit               # folder holding the kit: vendor/, data/, embeddings/
-  embeddings_path: kit/embeddings     # PLACEHOLDER: fix once we've looked at the real files (Step 1)
-  metadata_path: kit/data             # PLACEHOLDER: fix once we've looked at the real files (Step 1)
-  columns:                   # column names in the real metadata -> names used inside our code
+  embeddings_path: kit/embeddings          # holds embeddings.npy + index.csv
+  metadata_path: kit/data/metadata.csv
+  columns:                   # column names in metadata.csv
     image: image_id
     animal: animal_id
     video: video_id
-    time: timestamp
+    date: capture_date
+    time: capture_time
 
 vendor:                      # numbers copied from the vendor report, so the audit can compare against them
   threshold: 0.28
@@ -33,10 +34,10 @@ vendor:                      # numbers copied from the vendor report, so the aud
 
 evaluation:
   n_folds: 5                 # animal-level folds: an animal is never in two folds
-  exclude_animals_file: null # PLACEHOLDER: text file of animal ids the vendor trained on (found in Step 1)
+  exclude_animals_file: kit/vendor/train_animals.txt   # 94 train animals + 7 extra: never evaluate on these
   enroll_images: 5           # photos used to register each cow
   enroll_from: earliest      # register from the earliest videos, test on later ones
-  herd_sizes: [10, 25, 50]   # registered herd sizes to simulate
+  herd_sizes: [10, 20, 30]   # PLACEHOLDER: only 44 unseen animals, and some must stay unregistered
   unknown_visit_rate: 0.05   # PLACEHOLDER: share of gate passages made by unregistered animals
   n_repeats: 20              # random herds drawn per herd size
   bootstrap: 1000            # bootstrap resamples (over animals, not images) for intervals

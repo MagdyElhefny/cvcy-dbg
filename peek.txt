@@ -1,0 +1,40 @@
+embeddings.npy: (6751, 256) float32
+
+== kit/embeddings/index.csv  (6751 rows)
+    image_id
+0  img_00002
+1  img_00003
+2  img_00004
+
+== kit/data/metadata.csv  (6751 rows)
+    image_id animal_id  video_id capture_date capture_time
+0  img_00002   cow_079  vid_2438   2020-03-02     13:07:37
+1  img_00003   cow_089  vid_0293   2020-02-12     12:54:10
+2  img_00004   cow_096  vid_1171   2020-02-19     13:07:33
+
+== kit/vendor/splits.csv  (4375 rows)
+    image_id animal_id  split
+0  img_04813   cow_008  train
+1  img_05223   cow_116  train
+2  img_08033   cow_092  train
+
+== kit/vendor/train_log.csv  (20 rows)
+   epoch  train_loss  val_rank1
+0      1     15.2827     0.9726
+1      2      3.9801     0.9863
+2      3      0.7313     0.9924
+
+== train_animals.txt: 101 ids, e.g. ['cow_001', 'cow_003', 'cow_004', 'cow_005', 'cow_006']
+
+== eval_output.json
+{
+  "test_images": 657,
+  "test_animals": 94,
+  "rank1": 0.997,
+  "eer": 0.0017,
+  "eer_threshold": 0.2751,
+  "pairs": {
+    "genuine": 2533,
+    "impostor": 212963
+  }
+}
