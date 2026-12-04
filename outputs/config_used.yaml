@@ -21,6 +21,16 @@ vendor:
   n_test_animals: 94
   embedding_dim: 256
   max_herd_size: 500
+inspect:
+  images_path: kit/data/images
+  review_file: review.csv
+  duplicate_cosine: 0.995
+  neighbours: 5
+  min_neighbour_votes: 4
+  top_n: 15
+  max_pairs: 50
+  min_images_per_animal: 10
+  min_image_side: 64
 evaluation:
   n_folds: 5
   exclude_animals_file: kit/vendor/train_animals.txt

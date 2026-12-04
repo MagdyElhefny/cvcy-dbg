@@ -72,8 +72,23 @@
     "norm_max": 1.0000001080330978
   },
   "inspect_data": {
-    "n_issues": 0,
-    "status": "not implemented yet"
+    "candidates": 46,
+    "candidates_by_check": {
+      "LBL": 15,
+      "TWO": 15,
+      "OUT": 15,
+      "META": 1
+    },
+    "reviewed": 46,
+    "data_problems": 19,
+    "model_failures": 13,
+    "image_width_median": 515.0,
+    "image_height_median": 225.0,
+    "identical_file_groups": 0,
+    "near_duplicate_pairs_different_animal": 0,
+    "near_duplicate_pairs_same_animal_other_video": 0,
+    "animal_pair_cosine_median": -0.006925548426806927,
+    "own_animal_cosine_median": 0.9226386317850219
   },
   "evaluate": {
     "n_animals_usable": 44,

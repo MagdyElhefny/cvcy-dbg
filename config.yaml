@@ -32,6 +32,17 @@ vendor:                      # numbers copied from the vendor report, so the aud
   embedding_dim: 256
   max_herd_size: 500
 
+inspect:                     # Step 3: data and label problems
+  images_path: kit/data/images
+  review_file: review.csv    # your decisions after looking at the evidence pictures
+  duplicate_cosine: 0.995    # image pairs at or above this similarity count as near-identical
+  neighbours: 5              # nearest images from OTHER videos used in the wrong-label check
+  min_neighbour_votes: 4     # flag an image when this many of them are one other animal
+  top_n: 15                  # how many of the most suspicious cases to show per check
+  max_pairs: 50              # cap on duplicate pairs/groups listed one by one
+  min_images_per_animal: 10
+  min_image_side: 64         # pixels
+
 evaluation:
   n_folds: 5                 # animal-level folds: an animal is never in two folds
   exclude_animals_file: kit/vendor/train_animals.txt   # 94 train animals + 7 extra: never evaluate on these

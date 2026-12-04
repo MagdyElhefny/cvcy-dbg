@@ -82,3 +82,26 @@
 
   - Vendor evaluate.py re-run: identical to eval_output.json -> numbers reproduce from embeddings/.
   
+
+
+  ## Step 3 checks with nothing found
+- No missing, unreadable or tiny image files; no byte-identical files.
+- No near-identical images (cosine >= 0.995) under different animal ids.
+- No videos spanning two days; no animal in two videos at the same time.
+- META-001 = the same 7 animals the vendor dropped (< 10 images, 37 images total).
+
+
+
+## Step 3 review (46 candidates): 19 data problems, 13 model failures, 14 not an issue
+- Data problems: cow_068 = cow_115 and cow_081 = cow_136 (same cow, two ids);
+  img_01714 labelled cow_095 but shows cow_001; cow_056 mixes two different cows;
+  two bad crops (front cut off, large black triangle).
+- Model failures: mostly correct images the model scores low. Many have black
+  corners from rotated crops. Look-alikes are mostly black cows with one small
+  white mark. LBL-012 looks like a mirror image of cow_017: training used
+  horizontal + vertical flips (model.py L40-41), which may teach the model that
+  a mirrored coat is the same cow. Hypothesis only: model.pt is missing, so it
+  cannot be tested.
+- For Step 4: drop cow_115 (it is vendor-trained cow_068), merge cow_081 + cow_136.
+
+
