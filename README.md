@@ -1,9 +1,9 @@
-# CVCY-DBG2 — Audit of a cattle re-identification model
+# CVCY-DBG2: audit of a cattle re-identification model
 
-Independent audit of a vendor's cow re-identification model for a milking-parlour gate logger:
-claim verdicts, a farm-realistic evaluation, data issues, and a defended threshold.
+Independent audit of a vendor's cow re-identification model for a milking-gate logger.
+The findings are in **REPORT.md** (at most 5 pages, memo first).
 
-## Reproduce everything
+## Reproduce every number
 
 ```bash
 python -m venv .venv
@@ -12,63 +12,55 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-`python run_all.py` runs every stage in order and writes all outputs to `outputs/`.
-Every number in the report must come from this command.
+Put the kit in `kit/` (`vendor/`, `data/`, `embeddings/`). Every number in the report comes from
+`python run_all.py` with `seed: 0`. It runs in under a minute.
 
-## Change a setting without editing files
+Other runs used in the report:
+
+```bash
+# one image per passage instead of all frames of a video (claim C01)
+python run_all.py --only evaluate --set evaluation.passage=image --out outputs/try_single_image
+# the vendor's own evaluation, re-run from embeddings/ (gives the same output as eval_output.json)
+python kit/vendor/evaluate.py
+```
+
+## Change a requirement without editing files
 
 ```bash
 python run_all.py --set evaluation.enroll_images=3
-python run_all.py --set evaluation.herd_sizes="[10, 50, 200]" --out outputs/try_herds
-python run_all.py --only checks          # run one stage while debugging
+python run_all.py --set operating_point.max_wrong_cow_rate=0.005 --out outputs/try_strict
+python run_all.py --set evaluation.herd_sizes="[10, 20, 35]"
 ```
 
 All settings live in `config.yaml`. A mistyped setting name stops the run with an error.
 
-## Outputs
+## Stages (run in this order)
 
-| File | Content |
-|---|---|
-| `outputs/claims.csv` | claim, verdict, evidence (deliverable) |
-| `outputs/data_issues.csv` | affected ids, issue, evidence (deliverable) |
-| `outputs/results.json` | every number produced, by stage |
-| `outputs/folds.csv` | which animal is in which evaluation fold |
-| `outputs/config_used.yaml` | exact settings of the run |
-| `outputs/run_info.json` | command, time, settings fingerprint, library versions |
+| Stage | What it does | Main outputs |
+|---|---|---|
+| checks | Counts, embedding size and norms | `results.json` |
+| inspect_data | Six data checks + your visual decisions in `review.csv` | `data_issues.csv`, `issue_candidates.csv`, `evidence/*.jpg` |
+| evaluate | Farm evaluation on the 42 cows the model never trained on: random herds, unregistered visitors, bootstrap over animals, formula beyond 30 cows | `eval_curves.csv`, `eval_extrapolation.csv`, `figures/*.png` |
+| operating_point | Threshold rule; chosen on half the cows and measured on the other half, 30 splits | `operating_point_splits.csv` |
+| audit | One verdict per vendor claim, using all the results above | `claims.csv` |
+
+Each run also writes `config_used.yaml` and `run_info.json` (command, library versions, settings fingerprint).
+
+## Sample sizes
+
+- Data: 6,751 images, 145 animals, 2,492 videos. Vendor split: 3,061 / 657 / 657 images, the same 94 animals in each part.
+- Evaluation: 42 unseen animals (after excluding `cow_115` and merging `cow_136` into `cow_081`), 2,319 images, 1,210 passages.
+- Herds of 10 / 20 / 30, with 50 random herds each. 1,000 bootstrap resamples over animals. 30 random splits for the operating point.
 
 ## Layout
 
 ```
-run_all.py              the one command
-config.yaml             all settings
-src/config.py           loads settings, applies --set overrides
-src/data.py             loads metadata + embeddings into one fixed shape
-src/demo_data.py        synthetic data for testing the pipeline
-src/utils.py            paths, seeded random generators, saving results
-src/stages/checks.py           basic facts about the data
-src/stages/audit.py            claim verdicts -> claims.csv
-src/stages/inspect_data.py     data and label problems -> data_issues.csv
-src/stages/evaluate.py         farm-realistic evaluation
-src/stages/operating_point.py  threshold choice
-kit/                    put the assignment kit here (not committed)
+run_all.py          the one command
+config.yaml         all settings (PLACEHOLDER marks assumptions to agree with the farm)
+review.csv          visual decisions on each flagged data case (Step 3)
+notes.md            working notes
+REPORT.md           report + memo
+src/                loader (data.py), helpers, stages/
+explore/            one-off checks used during the audit (check_splits.py, compare_ids.py, peek_kit.py)
+kit/                assignment kit (not committed)
 ```
-
-## Reproducibility
-
-- One base `seed` in `config.yaml`. Each stage gets its own random generator derived from
-  the seed and the stage name, so changing one stage never shifts another stage's results.
-- Each run saves its exact settings and library versions next to its outputs.
-
-## Status
-
-| Stage | Status |
-|---|---|
-| checks | done |
-| audit | claims listed with checking plans; verdicts to do |
-| inspect_data | to do |
-| evaluate | animal folds done; farm metrics to do |
-| operating_point | to do |
-| real-kit loader (`src/data.py`) | to do once the kit's file formats are known |
-
-`data.source` is `demo` (synthetic data) until the real loader is written. Demo numbers say
-nothing about the vendor's model.
